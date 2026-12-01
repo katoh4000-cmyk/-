@@ -80,7 +80,7 @@ input,select,textarea{font-size:16px}
 <dialog id="md"><h2 tabindex="-1" autofocus>食事を記録</h2>
 <div class="adv"><label>📷 食事の写真（最大5枚）<input type="file" accept="image/*" multiple onchange="addPh(this)"></label><div id="m_ph" class="row" style="border:0"></div><button class="s" onclick="analyze()">✨ 栄養を分析（推定し直す）</button><div class="m" id="m_st"></div><div id="m_an"></div></div>
 <div id="m_quick"></div>
-<label>種類<select id="m_type" onchange="preset()"><option value="normal">写真・手入力</option><option value="dinner">会食</option><option value="pro">プロテイン（P 20 g）</option><option value="yog">ヨーグルト（P 10 g）</option><option value="chk">茹でた胸肉（P 20 g）</option></select></label>
+<label>種類<select id="m_type" onchange="preset()"><option value="normal">写真・手入力</option><option value="dinner">会食</option><option value="pro">プロテイン（P 20 g）</option><option value="yog">ヨーグルト（85 kcal・P 10 g）</option><option value="chk">茹でた胸肉（P 20 g）</option></select></label>
 <label>メニュー名<input id="m_name"></label>
 <div class="g2"><label>時刻<input type="time" id="m_time"></label><label>kcal<input type="number" id="m_kcal" min="0" inputmode="decimal"></label>
 <label>P (g)<input type="number" id="m_p" min="0" inputmode="decimal"></label><label>F (g)<input type="number" id="m_f" min="0" inputmode="decimal"></label>
@@ -275,7 +275,7 @@ function quickUse(i){const m=quickList()[i];if(!m)return;$('#m_type').value='nor
 function favT(id){const m=(day(D).meals||[]).find(a=>a.id===id);if(!m||!m.name)return;S.fav=S.fav||[];const i=S.fav.findIndex(f=>f.name===m.name);
  if(i>=0)S.fav.splice(i,1);else S.fav.push({name:m.name,kcal:m.kcal,p:m.p,f:m.f,c:m.c});save();render()}
 const isFav=n=>(S.fav||[]).some(f=>f.name===n);
-function preset(){const t=$('#m_type').value,P={pro:['プロテイン',20],yog:['ヨーグルト',10],chk:['茹でた胸肉',20]}[t];if(P){$('#m_name').value=P[0];$('#m_p').value=P[1]}}
+function preset(){const t=$('#m_type').value,P={pro:['プロテイン',20],yog:['ヨーグルト',10,85,0,10],chk:['茹でた胸肉',20]}[t];if(P){$('#m_name').value=P[0];$('#m_p').value=P[1];if(P.length>2){$('#m_kcal').value=P[2];$('#m_f').value=P[3];$('#m_c').value=P[4]}}}
 function saveM(){const old=(day(MD).meals||[]).find(z=>z.id===EID)||{};const v=k=>$('#m_'+k).value.trim(),t=v('type'),pr=['pro','yog','chk'].includes(t);const m={id:EID||'m'+Date.now(),type:pr?'normal':t,name:v('name'),time:v('time'),kcal:v('kcal'),p:v('p'),f:v('f'),c:v('c'),memo:v('memo'),alc:t==='dinner'?v('alc'):'',ph:PH.map(p=>p.th),adv:AN?AN.advice||'':old.adv||'',as:AN?AN.assume||'':old.as||'',aid:AN&&AN.aid||old.aid||''};
  if(m.type==='normal'&&!m.name&&!m.kcal&&!m.p&&!m.f&&!m.c){$('#m_err').textContent='メニュー名か栄養値を入力してください。';return}
  const x=day(MD),a=x.meals=x.meals||[],i=a.findIndex(z=>z.id===m.id);i>=0?a[i]=m:a.push(m);save();md.close();render()}
