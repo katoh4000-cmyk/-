@@ -394,7 +394,7 @@ async function analyze0(rice,sig,seq){const s=await getSam(),st=$('#m_st');if(!s
  const bl=PH.map(p=>p.blob||d2b(p.th));if(bl.length){const l=await s.limits().catch(()=>({}));if(!l.images){st.textContent='この環境では写真の分析ができません。手入力してください。';return}}
  AN=null;phR();const tk=elap(st,'⏳ 数値を推定中…写真・入力は保持されます');
  // 1段階目：数値だけを短く返させる（ここが待ち時間の中心）
- const q=`あなたは管理栄養士です。食事の写真（同じ料理の別角度は一品として扱う）とメニュー名から栄養を推定し、JSONのみ返してください。\n形式: {"name":"料理名","kcal":数値,"p":たんぱく質g,"f":脂質g,"c":炭水化物g,"assume":"量・調理法の推定前提(50字以内)"}\n条件: 普段のご飯は「もち麦入りご飯」として推定（種類の明記があればそれを優先）。メニュー名: ${nm||'なし'}。メモ: ${memo||'なし'}。\nメモがある場合は最優先で数値に反映すること（食べた量・残した量・食材・調理法・ご飯の量・追加/除外したものなど。写真と食い違う場合はメモを優先）。判別できない項目はnull。数値は推定値。`;
+ const q=`あなたは管理栄養士です。食事の写真（同じ料理の別角度は一品として扱う）とメニュー名から栄養を推定し、JSONのみ返してください。\n形式: {"name":"料理名","kcal":数値,"p":たんぱく質g,"f":脂質g,"c":炭水化物g,"assume":"量・調理法の推定前提(50字以内)"}\n条件: 普段のご飯は「もち麦入りご飯」として推定（種類の明記があればそれを優先）。ご飯の量は基本130gとして計算する（メモに量の記載があればそれを優先し、写真で明らかに大盛り・少なめの場合のみ調整）。メニュー名: ${nm||'なし'}。メモ: ${memo||'なし'}。\nメモがある場合は最優先で数値に反映すること（食べた量・残した量・食材・調理法・ご飯の量・追加/除外したものなど。写真と食い違う場合はメモを優先）。判別できない項目はnull。数値は推定値。`;
  let r;try{r=await s.json(q,bl.length?{images:bl,seq:true,signal:sig}:{seq:true,signal:sig})}
  catch(e){clearInterval(tk);if(seq!==ANSEQ||(e&&e.code==='cancelled'))return;st.textContent=e&&e.code==='rate_limited'?rlD(e)+'手入力でも保存できます。':e&&e.code==='not_granted'?'APIキーが無効か、権限がありません。「アプリ設定」を確認してください。手入力で保存できます。':'分析に失敗しました（'+(e&&e.status>=500?'Google側が混雑しています':errD(e))+'）。'+'少しおいて「栄養を分析」で再試行するか、手入力・写真のみで保存できます。';return}
  clearInterval(tk);if(seq!==ANSEQ)return;const aid='a'+Date.now();AN=Object.assign(r,{aid,pending:true,memo});
