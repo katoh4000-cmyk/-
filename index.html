@@ -276,7 +276,7 @@ function trn(){const x=day(D),tr=x.train||[],ex=[ad(D,-1),ad(D,-2)].flatMap(d=>(
  // 有酸素・ゴルフ・ゴルフレッスンは毎日表示。ほかは前日・前々日に完了した部位を除外し、空いた日数が長い順
  const cand=PARTS.filter(p=>(DAILY.includes(p)||!ex.includes(p))&&!tr.some(t=>t.p===p));
  const sg=[...cand.filter(p=>!DAILY.includes(p)).sort((a,b)=>trGap(b)-trGap(a)),...cand.filter(p=>DAILY.includes(p))];
- return`<h2>筋トレ <span class="m">1回30分が目安</span></h2><div class="m">おすすめ（前日・前々日の部位を除外）</div><div class="m"><span class="tr4" style="padding:0 6px;border-radius:6px">黄</span>＝4日以上未実施　<span class="tr7" style="padding:0 6px;border-radius:6px">赤</span>＝7日以上未実施（有酸素・ゴルフ・ゴルフレッスンは対象外）</div><div class="row" style="border:0">${sg.map(p=>`<button class="s ${trCls(p)}" onclick="trA('${p}')">${p}${trTxt(p)}</button>`).join('')||'<span class="m">候補なし</span>'}</div>
+ return`<h2>筋トレ <span class="m">1回30分が目安</span></h2><div class="m">おすすめ（前日・前々日の部位を除外）</div><div class="m"><span class="tr4" style="padding:0 6px;border-radius:6px">黄</span>＝4日以上未実施　<span class="tr7" style="padding:0 6px;border-radius:6px">赤</span>＝7日以上未実施</div><div class="row" style="border:0">${sg.map(p=>`<button class="s ${trCls(p)}" onclick="trA('${p}')">${p}${trTxt(p)}</button>`).join('')||'<span class="m">候補なし</span>'}</div>
  ${tr.map((t,i)=>`<div class="row"><label class="chk ${t.done?'':trCls(t.p)}" style="flex:1"><input type="checkbox" ${t.done?'checked':''} onchange="trT(${i})">${t.p} <span class="m">${t.done?'完了':'予定'+trTxt(t.p,1)}</span></label><button class="s" onclick="trD(${i})">削除</button></div>`).join('')}`}
 function trA(p){const x=day(D);(x.train=x.train||[]).push({p,done:false});save();render()}
 function trT(i){const t=day(D).train[i];t.done=!t.done;save();render()}
