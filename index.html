@@ -241,7 +241,7 @@ const gleg=(a,b)=>`<div class="gbl"><span><i style="background:linear-gradient(9
 // 飲酒の程度：同じボタンをもう一度押すと取り消し
 function alcL(c){const x=day(D);x.alcLv=x.alcLv===c?'':c;x.alc=!!x.alcLv;save();render()}
 function tg(k,v){day(D)[k]=v;save();render()}
-function wtCard(){const x=day(D),lw=lastW(D),w=S.days[lw]||{},sel=x.w>0;let h='<h2>体重・体調・カロリー</h2><button onclick="openW()">＋ 体重を記録</button>';
+function wtCard(){const x=day(D),lw=lastW(D),w=S.days[lw]||{},sel=x.w>0;let h='<h2>体重・体調・カロリー</h2><button onclick="openWPick()">＋ 体重を記録</button>';
  if(lw){const prev=wds().filter(k=>k<lw).pop(),av=avg('w',D);
   h+=`<div style="margin-top:8px"><span class="big">${f1(w.w)} kg</span> <span class="m">${lw}${sel?'':'（直近）'}${w.wt?' '+w.wt:''}</span><br>`;
   if(prev){const n=df(lw,prev),d=w.w-S.days[prev].w;h+=`${n===1?'前日':n+'日前'}比 ${d>=0?'+':'−'}${f1(Math.abs(d))} kg ／ `}
@@ -325,6 +325,8 @@ function chkR(){const el=$('#m_chk');if(!el)return;$('#m_rest').style.display=ES
  el.innerHTML=`PFCから計算：${ck} kcal（入力との差 ${df>0?'+':''}${df}%）`+(Math.abs(df)>10?' <span class="err">⚠ 差が10%を超えています（食物繊維の多い食品・成分表示の値では正しい場合もあります）</span>':'')}
 function delM(id){if(!confirm('この食事を削除しますか？'))return;const x=day(D);x.meals=x.meals.filter(m=>m.id!==id);save();render()}
 // weight dialog
+// ＋を押したら記録画面を開き、そのまま写真の選択を開く（タップ操作の中で呼ぶ必要があるため同じ処理内で実行）
+function openWPick(){openW();$('#wd input[type=file]').click()}
 function openW(){const x=day(D);$('#w_w').value=x.w||'';$('#w_d').value=D;$('#w_t').value=x.wt||'';['sm','sr','fm','fr'].forEach(k=>$('#w_'+k).value=x[k]||'');$('#w_err').textContent='';wd.showModal()}
 function saveW(){const n=k=>$('#w_'+k).value,w=+n('w'),d=n('d'),e=m=>$('#w_err').textContent=m;
  if(!(w>=1&&w<=500))return e('体重は1〜500 kgで入力してください。');if(!d)return e('測定日を入力してください。');
